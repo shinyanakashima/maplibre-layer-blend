@@ -20,6 +20,13 @@ let cv: CompareView;
 let ndvi: NdviRaster;
 let lastReport: PixelReport | null = null;
 let linkOpacity = false;
+/** 説明文の開閉状態（ⓘ）。閲覧者ごとの表示設定なので localStorage に保存する */
+let infoOpen = false;
+try {
+  infoOpen = localStorage.getItem('gbl-info-open') === '1';
+} catch {
+  /* 保存できない環境では閉じた状態で始める */
+}
 
 // ---------------------------------------------------------------------------
 // 状態更新
@@ -54,10 +61,12 @@ function render() {
 
   const dataNotes = state.order.filter((id) => state.layers[id].visible && getOverlay(id).dataNote).map((id) => `${getOverlay(id).label}：${getOverlay(id).dataNote}`);
   $('#scenario').innerHTML = `
-    <h3>${esc(s.title)}</h3>
-    <p>${esc(s.lead)}</p>
-    <ul>${s.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
-    ${dataNotes.map((n) => `<span class="data-note">${esc(n)}</span>`).join('')}`;
+    <details class="info" ${infoOpen ? 'open' : ''}>
+      <summary><h3>${esc(s.title)}</h3><span class="info-btn" title="説明を表示" aria-label="説明を表示">i</span></summary>
+      <p>${esc(s.lead)}</p>
+      <ul>${s.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
+      ${dataNotes.map((n) => `<span class="data-note">${esc(n)}</span>`).join('')}
+    </details>`;
 
   $<HTMLSelectElement>('#base-select').value = state.base;
 
@@ -113,11 +122,14 @@ function renderTarget() {
     <div class="mode-grid">
       ${BLEND_MODES.map((m) => `<button type="button" data-mode="${m}" aria-pressed="${m === ls.blend}"><span>${BLEND_INFO[m].short}</span><code>${m}</code></button>`).join('')}
     </div>
-    <div class="mode-desc">
-      <div class="formula">${esc(info.formula)}</div>
-      <div>${esc(info.effect)}</div>
-      <div class="path">GPU処理：${GPU_PATH_LABEL[info.gpuPath]}</div>
-    </div>
+    <details class="info mode-info" ${infoOpen ? 'open' : ''}>
+      <summary><span class="mode-name">${esc(info.ja)}</span><span class="info-btn" title="説明を表示" aria-label="説明を表示">i</span></summary>
+      <div class="mode-desc">
+        <div class="formula">${esc(info.formula)}</div>
+        <div>${esc(info.effect)}</div>
+        <div class="path">GPU処理：${GPU_PATH_LABEL[info.gpuPath]}</div>
+      </div>
+    </details>
     <div class="slider left">
       <label for="op-left"><span>左：通常合成の Opacity</span><span>${ls.opacityLeft.toFixed(2)}</span></label>
       <input id="op-left" type="range" min="0" max="1" step="0.01" value="${ls.opacityLeft}" />
@@ -127,7 +139,7 @@ function renderTarget() {
       <input id="op-right" type="range" min="0" max="1" step="0.01" value="${ls.opacityRight}" />
     </div>
     <label class="switch" style="margin-top:8px"><input type="checkbox" id="op-link" ${linkOpacity ? 'checked' : ''}/><span>左右の Opacity を連動</span></label>
-    <p class="note">${esc(d.note)}</p>`;
+    <p class="note info-only" ${infoOpen ? '' : 'hidden'}>${esc(d.note)}</p>`;
 }
 
 function renderCode() {
@@ -296,6 +308,20 @@ function bindEvents() {
   });
 
   $('#btn-reset').addEventListener('click', () => loadScenario(state.scenarioId));
+
+  // ⓘ の開閉は全カードで揃える
+  document.addEventListener('toggle', (e) => {
+    const el = e.target as HTMLDetailsElement;
+    if (!el.classList?.contains('info') || el.open === infoOpen) return;
+    infoOpen = el.open;
+    try {
+      localStorage.setItem('gbl-info-open', infoOpen ? '1' : '0');
+    } catch {
+      /* 無視 */
+    }
+    document.querySelectorAll<HTMLDetailsElement>('details.info').forEach((d) => (d.open = infoOpen));
+    document.querySelectorAll<HTMLElement>('.info-only').forEach((n) => (n.hidden = !infoOpen));
+  }, true);
 
   $('#cmap-select').innerHTML = (Object.keys(COLORMAPS) as ColormapId[]).map((k) => `<option value="${k}">${COLORMAPS[k].label}</option>`).join('');
   $('#cmap-select').addEventListener('change', (e) => {
