@@ -53,6 +53,34 @@ npx vite preview --port 4173
 node scripts/verify.mjs http://localhost:4173/
 ```
 
+## 固定リンク（URL で表示を共有）
+
+表示の状態は URL のクエリに保存されます。画面上部の「リンクをコピー」で、今の表示（デモ・対象レイヤー・モード・透明度・背景・地図の位置など）を再現する URL を取得できます。「モード一覧」の各行からも、そのモードで開くリンクをたどれます。
+
+| パラメータ | 内容 | 例 |
+|---|---|---|
+| `demo` | デモ（`demo1` / `demo2` / `demo3` / `free`） | `demo=demo2` |
+| `layer` | 操作対象のレイヤー（省略時はデモの既定） | `layer=rivers` |
+| `mode` | 操作対象のブレンドモード | `mode=luminosity` |
+| `blend` | 対象以外のレイヤーのモード | `blend=rivers:overlay` |
+| `show` / `order` | 表示するレイヤー / 描画順（下から） | `order=water,roads,rivers` |
+| `ol` / `or` | 左 / 右画面の不透明度 | `ol=0.5` |
+| `base` / `cmap` | 背景地図 / NDVI のカラーマップ | `base=dark` |
+| `view` | `split` / `swipe` | `view=swipe` |
+| `at` | ズーム/緯度/経度[/方位/傾き] | `at=14/42.92/143.2` |
+
+各デモ × モードのリンク（操作対象は各デモの既定レイヤー）:
+
+| モード | 航空写真 × 陰影起伏図 | 航空写真 × NDVI | 背景地図 × 道路・河川 |
+|---|---|---|---|
+| `normal` | [開く](https://shinyanakashima.github.io/maplibre-layer-blend/?demo=demo1&mode=normal) | [開く](https://shinyanakashima.github.io/maplibre-layer-blend/?demo=demo2&mode=normal) | [開く](https://shinyanakashima.github.io/maplibre-layer-blend/?demo=demo3&mode=normal) |
+| `multiply` | [開く](https://shinyanakashima.github.io/maplibre-layer-blend/?demo=demo1&mode=multiply) | [開く](https://shinyanakashima.github.io/maplibre-layer-blend/?demo=demo2&mode=multiply) | [開く](https://shinyanakashima.github.io/maplibre-layer-blend/?demo=demo3&mode=multiply) |
+| `screen` | [開く](https://shinyanakashima.github.io/maplibre-layer-blend/?demo=demo1&mode=screen) | [開く](https://shinyanakashima.github.io/maplibre-layer-blend/?demo=demo2&mode=screen) | [開く](https://shinyanakashima.github.io/maplibre-layer-blend/?demo=demo3&mode=screen) |
+| `overlay` | [開く](https://shinyanakashima.github.io/maplibre-layer-blend/?demo=demo1&mode=overlay) | [開く](https://shinyanakashima.github.io/maplibre-layer-blend/?demo=demo2&mode=overlay) | [開く](https://shinyanakashima.github.io/maplibre-layer-blend/?demo=demo3&mode=overlay) |
+| `plus-lighter` | [開く](https://shinyanakashima.github.io/maplibre-layer-blend/?demo=demo1&mode=plus-lighter) | [開く](https://shinyanakashima.github.io/maplibre-layer-blend/?demo=demo2&mode=plus-lighter) | [開く](https://shinyanakashima.github.io/maplibre-layer-blend/?demo=demo3&mode=plus-lighter) |
+| `color` | [開く](https://shinyanakashima.github.io/maplibre-layer-blend/?demo=demo1&mode=color) | [開く](https://shinyanakashima.github.io/maplibre-layer-blend/?demo=demo2&mode=color) | [開く](https://shinyanakashima.github.io/maplibre-layer-blend/?demo=demo3&mode=color) |
+| `luminosity` | [開く](https://shinyanakashima.github.io/maplibre-layer-blend/?demo=demo1&mode=luminosity) | [開く](https://shinyanakashima.github.io/maplibre-layer-blend/?demo=demo2&mode=luminosity) | [開く](https://shinyanakashima.github.io/maplibre-layer-blend/?demo=demo3&mode=luminosity) |
+
 ## Layer Blend の仕様（調査結果）
 
 調査対象：maplibre-gl 6.19.0 の CHANGELOG とソースコード、@maplibre/maplibre-gl-style-spec 26.9.0 の `v8.json`、公式サンプル「Interactive layer blending」。

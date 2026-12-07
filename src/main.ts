@@ -9,6 +9,7 @@ import {COLORMAPS, legendGradient, loadNdvi, renderNdvi, sampleNdvi, colorAt, ty
 import {SCENARIOS, scenarioState, type AppState} from './state';
 import {createCompare, type CompareView} from './compare';
 import {coveredPoints, inspectPixel, readPixel, type PixelReport} from './pixel';
+import {buildPermalink, readPermalink} from './permalink';
 import {benchMarkdown, envInfo, runBenchmark, startFpsMeter, type BenchRow} from './bench';
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
@@ -31,6 +32,19 @@ try {
 // ---------------------------------------------------------------------------
 // 状態更新
 // ---------------------------------------------------------------------------
+/** 現在の状態をアドレスバーの URL に反映する（履歴は増やさない） */
+function syncUrl() {
+  if (!cv) return;
+  const q = buildPermalink(state, LAYER_IDS, cv.right);
+  if (q !== location.search) history.replaceState(null, '', `${location.pathname}${q}`);
+}
+
+/** 指定したモードの固定リンク（現在のデモ・対象レイヤーのまま、モードだけ差し替え） */
+function permalinkFor(mode: BlendMode): string {
+  const s: AppState = {...state, layers: {...state.layers, [state.target]: {...state.layers[state.target], blend: mode, visible: true}}};
+  return `${location.origin}${location.pathname}${buildPermalink(s, LAYER_IDS, cv.right)}`;
+}
+
 function commit(opts: {ndvi?: boolean} = {}) {
   if (opts.ndvi) {
     const url = renderNdvi(ndvi, state.colormap);
@@ -108,6 +122,7 @@ function render() {
 
   renderCode();
   renderInspect();
+  syncUrl();
 }
 
 function renderTarget() {
@@ -194,10 +209,10 @@ function renderModesTable() {
     <p class="note" style="margin:0 0 10px">出典：MapLibre Style Specification（<code>raster-layer-blend</code> / <code>fill-layer-blend</code> / <code>line-layer-blend</code>）、
     W3C Compositing and Blending Level 1。Cs＝上のレイヤー、Cb＝下地。GPU 処理経路は maplibre-gl ${maplibregl.getVersion()} の実装を確認したもの。見本はブラウザの CSS mix-blend-mode で描画しています。</p>
     <table class="dtable">
-      <thead><tr><th>値</th><th>名称</th><th>見本</th><th>式（分離型は各チャンネル）</th><th>効果</th><th>GIS での使いどころ</th><th>GPU処理</th></tr></thead>
+      <thead><tr><th>値</th><th>名称</th><th>見本</th><th>式（分離型は各チャンネル）</th><th>効果</th><th>GIS での使いどころ</th><th>GPU処理</th><th>固定リンク</th></tr></thead>
       <tbody>${BLEND_MODES.map((m) => {
         const i = BLEND_INFO[m];
-        return `<tr><td><code>${m}</code></td><td>${esc(i.ja)}</td><td>${chip(m, [255, 140, 40], [40, 120, 200])}</td><td><code>${esc(i.formula)}</code></td><td>${esc(i.effect)}</td><td>${esc(i.gisUse)}</td><td>${GPU_PATH_LABEL[i.gpuPath]}</td></tr>`;
+        return `<tr><td><code>${m}</code></td><td>${esc(i.ja)}</td><td>${chip(m, [255, 140, 40], [40, 120, 200])}</td><td><code>${esc(i.formula)}</code></td><td>${esc(i.effect)}</td><td>${esc(i.gisUse)}</td><td>${GPU_PATH_LABEL[i.gpuPath]}</td><td><a href="${esc(permalinkFor(m))}">このモードで開く</a></td></tr>`;
       }).join('')}</tbody>
     </table>`;
 }
@@ -302,12 +317,25 @@ function bindEvents() {
       $('#lbl-left').textContent = `${td.label}: normal / opacity ${ls.opacityLeft.toFixed(2)}`;
       $('#lbl-right').textContent = `${td.label}: ${ls.blend} / opacity ${ls.opacityRight.toFixed(2)}`;
       renderCode();
+      syncUrl();
     } else if (el.id === 'op-link') {
       linkOpacity = el.checked;
     }
   });
 
   $('#btn-reset').addEventListener('click', () => loadScenario(state.scenarioId));
+
+  $('#btn-link').addEventListener('click', async () => {
+    syncUrl();
+    const btn = $('#btn-link');
+    try {
+      await navigator.clipboard.writeText(location.href);
+      btn.textContent = 'コピーしました';
+    } catch {
+      window.prompt('このURLをコピーしてください', location.href);
+    }
+    setTimeout(() => (btn.textContent = 'リンクをコピー'), 1600);
+  });
 
   // ⓘ の開閉は全カードで揃える
   document.addEventListener('toggle', (e) => {
@@ -404,12 +432,16 @@ async function main() {
   maplibregl.setWorkerUrl(workerUrl);
   $('#ml-version').textContent = `v${maplibregl.getVersion()}`;
   ndvi = await loadNdvi();
-  const first = SCENARIOS[0];
-  state = scenarioState(first, LAYER_IDS);
+  // URL のクエリ（固定リンク）があれば、その状態から始める
+  const restored = readPermalink(LAYER_IDS);
+  state = restored.state;
+  const startView = restored.view ?? SCENARIOS.find((x) => x.id === state.scenarioId)!.view;
   const style = buildStyle(renderNdvi(ndvi, state.colormap));
-  cv = createCompare($('#compare'), style, first.view);
+  cv = createCompare($('#compare'), style, startView);
   cv.setMode(state.compareMode, state.swipe);
   await cv.ready;
+  cv.right.jumpTo({bearing: startView.bearing ?? 0, pitch: startView.pitch ?? 0});
+  cv.right.on('moveend', syncUrl);
   bindEvents();
   startFpsMeter($('#fps'), [cv.left, cv.right]);
   commit();
