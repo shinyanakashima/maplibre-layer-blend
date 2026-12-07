@@ -160,7 +160,6 @@ src/
   state.ts        デモシナリオと状態
 scripts/verify.mjs  Playwright による検証
 .github/workflows/deploy.yml  GitHub Pages へのデプロイ
-docs/article.md     Advent Calendar 記事の下書き
 ```
 
 ## ライセンス
