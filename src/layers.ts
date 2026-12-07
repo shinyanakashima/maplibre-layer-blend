@@ -205,7 +205,7 @@ export function buildStyle(ndviDataUrl: string): StyleSpecification {
 
   return {
     version: 8,
-    name: 'GIS Blend Laboratory',
+    name: 'Layer Blend 比較デモ',
     // 比較・ピクセル検査で途中経過を読まないよう、paint プロパティのトランジションを無効にする
     transition: {duration: 0, delay: 0},
     sources: {

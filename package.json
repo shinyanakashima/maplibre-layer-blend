@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "GIS Blend Laboratory - MapLibre GL JS v6.18+ Layer Blend の検証アプリ",
+  "description": "Layer Blend 比較デモ - MapLibre GL JS v6.18+ Layer Blend の検証アプリ",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

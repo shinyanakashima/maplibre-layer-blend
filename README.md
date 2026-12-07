@@ -1,4 +1,4 @@
-# GIS Blend Laboratory（maplibre-layer-blend）
+# Layer Blend 比較デモ（maplibre-layer-blend）
 
 MapLibre GL JS v6.18 で追加された Layer Blend（`raster-layer-blend` / `fill-layer-blend` / `line-layer-blend`）を、十勝地方の GIS データで検証する Web アプリです。
 同じ地点を「通常合成（Opacity）」と「Layer Blend」の 2 画面で同期表示し、ブレンドモード・不透明度・描画順序を変えながら見た目と画素値を比較できます。
