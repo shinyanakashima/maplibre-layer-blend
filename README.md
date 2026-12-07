@@ -27,7 +27,7 @@ MapLibre GL JS v6.18 で追加された Layer Blend（`raster-layer-blend` / `fi
 | デモ1 | 航空写真 × 陰影起伏図（日高山脈東麓〜十勝平野） | 陰影起伏図 `raster-layer-blend: multiply`、左は Opacity 0.5 |
 | デモ2 | 航空写真 × NDVI（帯広市周辺、Sentinel-2 2025-06-24） | NDVI `raster-layer-blend: color`、左は Opacity 0.6 |
 | デモ3 | 背景地図 × 道路・河川（帯広市街・十勝川） | 道路・河川 `line-layer-blend: screen`、水域は normal |
-| 自由 | 全レイヤーを自由に組み合わせ | — |
+| 自由 | すべてのレイヤー | — |
 
 ## 使い方
 

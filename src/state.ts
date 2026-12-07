@@ -96,14 +96,14 @@ export const SCENARIOS: Scenario[] = [
   {
     id: 'free',
     tab: '自由',
-    title: 'フリー実験',
+    title: 'すべてのレイヤー',
     base: 'photo',
     order: ['relief', 'slope', 'hillshade', 'ndvi', 'water', 'buildings', 'rivers', 'roads'],
     target: 'hillshade',
     colormap: 'rdylgn',
     layers: {},
     view: {center: [143.05, 42.92], zoom: 10.5},
-    lead: 'すべてのレイヤーを自由に組み合わせて試せます。',
+    lead: '用意したレイヤーをすべて使えます。表示するレイヤーや重ねる順番、モードを自由に組み合わせてください。',
     points: ['レイヤー名をクリックして選ぶと、そのレイヤーのブレンドモード・透明度・重ねる順番を変えられます。']
   }
 ];
